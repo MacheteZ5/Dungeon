@@ -1,29 +1,28 @@
 from src import Dungeon
 from src import welcome_menu, game_menu, show_statistics
 
+
 def __check_game_over(life_points, exit_found, collected_treasures, number_treasures):
     if life_points <= 0:
         return True, "The player lost all his life points. Game lost"
     if exit_found and collected_treasures == number_treasures:
-        return True, "The player collected all the treasures and found the exit. Game won"
+        return (
+            True,
+            "The player collected all the treasures and found the exit. Game won",
+        )
     return False, None
+
 
 def main():
     welcome_menu()
     dungeon = Dungeon()
     dungeon.create_map()
-    number_enemies = round(dungeon.map_area * 0.05)
-    number_treasures = round(dungeon.map_area * 0.06)
-    number_obstacles = round(dungeon.map_area * 0.05)
-    number_events = round(dungeon.map_area * 0.03)
-    dungeon.position_elements_on_map(
-        number_enemies, number_treasures, number_obstacles, number_events
-    )
+    number_treasures = dungeon.position_elements_on_map()
     collected_treasures = 0
     life_points = 100
     movements_performed = 0
-    exit_game = False
     exit_found = False
+    exit_game = False
     game_result = ""
     while True:
         print("-----------------------------------------------------------", end="\n\n")

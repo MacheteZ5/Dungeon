@@ -1,4 +1,4 @@
-from random import randint
+from random import randint, sample
 
 
 class Dungeon:
@@ -6,52 +6,32 @@ class Dungeon:
         self.__rows_size = 0
         self.__columns_size = 0
         self.__map_area = 0
-        self.__map = [[]]
+        self.__map = []
         self.__actual_row_position = 0
         self.__actual_column_position = 0
-
-    @property
-    def map_area(self) -> int:
-        return self.__map_area
 
     def create_map(self):
         print("Enter the row and column sizes for the map")
         print("Each value to be entered must be a positive integer greater than 6")
-        while True:
-            rows_size = input("Enter the rows size for the map: ")
-            columns_size = input("Enter the columns size for the map: ")
-            if (
-                rows_size.isdigit()
-                and columns_size.isdigit()
-                and int(rows_size) > 6
-                and int(columns_size) > 6
-            ):
-                self.__rows_size = int(rows_size)
-                self.__columns_size = int(columns_size)
-                self.__map_area = int(rows_size) * int(columns_size)
-                break
-            else:
-                print(
-                    "The values ​​to be entered must be positive integers greater than 6"
-                )
+        self.__rows_size = self.__validate_map_dimensions(
+            "Enter the rows size for the map: "
+        )
+        self.__columns_size = self.__validate_map_dimensions(
+            "Enter the columns size for the map: "
+        )
+        self.__map_area = self.__rows_size * self.__columns_size
         self.__map = [
-            ["." for columns in range(int(columns_size))]
-            for rows in range(int(rows_size))
+            ["." for columns in range(int(self.__columns_size))]
+            for rows in range(int(self.__rows_size))
         ]
 
-    def position_elements_on_map(
-        self,
-        number_enemies: int,
-        number_treasures: int,
-        number_obstacles: int,
-        number_events: int,
-    ):
-        self.__position_elements_on_map(number_enemies, "E")
-        self.__position_elements_on_map(number_treasures, "T")
-        self.__position_elements_on_map(number_obstacles, "X")
-        self.__position_elements_on_map(number_events, "?")
+    def position_elements_on_map(self) -> int:
+        proportions = {"E": 0.05, "T": 0.06, "X": 0.05, "?": 0.03}
+        for symbol, ratio in proportions.items():
+            self.__position_elements_on_map(round(self.__map_area * ratio), symbol)
         self.__position_elements_on_map(1, "S")
         self.__position_elements_on_map(1, "J")
+        return round(self.__map_area * proportions["T"])
 
     def show_map(self):
         for row in self.__map:
@@ -113,16 +93,26 @@ class Dungeon:
         print(result_action_text, end="\n\n")
         return (life_points, collected_treasures, exit_found)
 
-    def __position_elements_on_map(self, numbers: int, symbol: str):
-        while numbers > 0:
-            random_position_rows = randint(0, self.__rows_size - 1)
-            random_position_columns = randint(0, self.__columns_size - 1)
-            if self.__map[random_position_rows][random_position_columns] == ".":
-                self.__map[random_position_rows][random_position_columns] = symbol
-                self.__actual_row_position = (
-                    random_position_rows if symbol == "J" else 0
+    def __validate_map_dimensions(self, prompt: str) -> int:
+        while True:
+            size = input(f"{prompt}")
+            if size.isdigit() and int(size) > 6:
+                return int(size)
+            else:
+                print(
+                    "The values ​​to be entered must be positive integers greater than 6",
+                    end="\n\n",
                 )
-                self.__actual_column_position = (
-                    random_position_columns if symbol == "J" else 0
-                )
-                numbers -= 1
+
+    def __position_elements_on_map(self, count: int, symbol: str):
+        free_positions = [
+            (row, column)
+            for row in range(self.__rows_size)
+            for column in range(self.__columns_size)
+            if self.__map[row][column] == "."
+        ]
+        for row, column in sample(free_positions, k=count):
+            self.__map[row][column] = symbol
+            if symbol == "J":
+                self.__actual_row_position = row
+                self.__actual_column_position = column
