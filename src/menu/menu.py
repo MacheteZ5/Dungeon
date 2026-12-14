@@ -1,4 +1,4 @@
-from keyboard import read_event, KEY_UP
+import readchar
 
 
 def welcome_menu() -> None:
@@ -14,21 +14,12 @@ def game_menu() -> str:
     print("d => Right")
     print("a => Left")
     print("e => Exit Game", end="\n\n")
+    moves = {"w": "up", "s": "down", "a": "left", "d": "right", "e": "exit"}
     while True:
-        key = read_event()
-        if key.event_type == KEY_UP:
-            if key.name == "w":
-                return "up"
-            elif key.name == "s":
-                return "down"
-            elif key.name == "a":
-                return "left"
-            elif key.name == "d":
-                return "right"
-            elif key.name == "e":
-                return "exit"
-            else:
-                print("You must press only the values ​​from the menu", end="\n\n")
+        key = readchar.readkey().lower()
+        if key in moves:
+            return moves.get(key)
+        print("You must press only the values from the menu\n")
 
 
 def show_statistics(
@@ -36,7 +27,7 @@ def show_statistics(
     collected_treasures: int,
     life_points: int,
     movements_performed: int,
-):
+) -> None:
     print("----------------------- STATISTICS -------------------------")
     print(f"Treasures inside the dungeon: {number_treasures}")
     print(f"Collected treasures: {collected_treasures}")
