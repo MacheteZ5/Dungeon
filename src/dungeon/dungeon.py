@@ -10,7 +10,7 @@ class Dungeon:
         self.__actual_row_position = 0
         self.__actual_column_position = 0
 
-    def create_map(self):
+    def create_map(self) -> None:
         print("Enter the row and column sizes for the map")
         print("Each value to be entered must be a positive integer greater than 6")
         self.__rows_size = self.__validate_map_dimensions(
@@ -21,8 +21,8 @@ class Dungeon:
         )
         self.__map_area = self.__rows_size * self.__columns_size
         self.__map = [
-            ["." for columns in range(int(self.__columns_size))]
-            for rows in range(int(self.__rows_size))
+            ["." for columns in range(self.__columns_size)]
+            for rows in range(self.__rows_size)
         ]
 
     def position_elements_on_map(self) -> int:
@@ -33,10 +33,13 @@ class Dungeon:
         self.__position_elements_on_map(1, "J")
         return round(self.__map_area * proportions["T"])
 
-    def show_map(self):
+    def show_map(self) -> None:
         for row in self.__map:
-            print(row)
+            print(" ".join(row))
         print()
+
+    def __is_inside_map(self, row: int, column: int) -> bool:
+        return 0 <= row < self.__rows_size and 0 <= column < self.__columns_size
 
     def play_dungeon(
         self,
@@ -46,21 +49,19 @@ class Dungeon:
     ):
         collected_treasures = 0
         life_points = 0
-        current_row_position = self.__actual_row_position
-        current_column_position = self.__actual_column_position
-        position_row_to_change = current_row_position + row_movement
-        position_column_to_change = current_column_position + column_movement
+        new_row = self.__actual_row_position + row_movement
+        new_column = self.__actual_column_position + column_movement
         print("----------------------- RESULT -------------------------")
         result_action_text = ""
-        if not (0 <= (position_row_to_change) < self.__rows_size) or not (
-            0 <= (position_column_to_change) < self.__columns_size
-        ):
+        if not self.__is_inside_map(new_row, new_column):
             result_action_text = "The action to be carried out was denied because it attempts to exceed the limits of the dungeon"
         else:
             if exit_found:
-                self.__map[current_row_position][current_column_position] = "S"
+                self.__map[self.__actual_row_position][
+                    self.__actual_column_position
+                ] = "S"
                 exit_found = False
-            match self.__map[position_row_to_change][position_column_to_change]:
+            match self.__map[new_row][new_column]:
                 case "E":
                     life_points = -30
                     result_action_text = "The enemy took away 30 life points from us"
@@ -74,22 +75,23 @@ class Dungeon:
                     exit_found = True
                     result_action_text = "Exit Found. To escape the dungeon, all the treasures must be collected"
                 case "?":
-                    random_result = randint(0, 2)
-                    life_points_options = (30, 20, -10)
-                    life_points = life_points_options[random_result]
-                    result_action_text = (
-                        "Event: 30 life points recovered."
-                        if random_result == 0
-                        else "Event: 20 life points recovered."
-                        if random_result == 1
-                        else "Event: 10 life points lost."
+                    events = (
+                        (30, "Event: 30 life points recovered."),
+                        (20, "Event: 20 life points recovered."),
+                        (-10, "Event: 10 life points lost."),
                     )
-            current_symbol = self.__map[current_row_position][current_column_position]
+                    life_points, result_action_text = events[randint(0, 2)]
+            current_symbol = self.__map[self.__actual_row_position][
+                self.__actual_column_position
+            ]
             new_symbol = "." if (current_symbol != "S") else "S"
-            self.__map[current_row_position][current_column_position] = new_symbol
-            self.__map[position_row_to_change][position_column_to_change] = "J"
-            self.__actual_row_position = position_row_to_change
-            self.__actual_column_position = position_column_to_change
+            self.__map[self.__actual_row_position][self.__actual_column_position] = (
+                new_symbol
+            )
+
+            self.__map[new_row][new_column] = "J"
+            self.__actual_row_position = new_row
+            self.__actual_column_position = new_column
         print(result_action_text, end="\n\n")
         return (life_points, collected_treasures, exit_found)
 
@@ -98,13 +100,12 @@ class Dungeon:
             size = input(f"{prompt}")
             if size.isdigit() and int(size) > 6:
                 return int(size)
-            else:
-                print(
-                    "The values ​​to be entered must be positive integers greater than 6",
-                    end="\n\n",
-                )
+            print(
+                "The values ​​to be entered must be positive integers greater than 6",
+                end="\n\n",
+            )
 
-    def __position_elements_on_map(self, count: int, symbol: str):
+    def __position_elements_on_map(self, count: int, symbol: str) -> None:
         free_positions = [
             (row, column)
             for row in range(self.__rows_size)
